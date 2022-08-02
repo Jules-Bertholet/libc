@@ -3,6 +3,7 @@
 //! [Documentation for other platforms][pd].
 //!
 //! [pd]: https://rust-lang.github.io/libc/#platform-specific-documentation
+#![allow(warnings)]
 #![crate_name = "libc"]
 #![crate_type = "rlib"]
 #![allow(
@@ -94,65 +95,38 @@ cfg_if! {
     }
 }
 
+mod fixed_width_ints;
+pub use fixed_width_ints::*;
+
 cfg_if! {
     if #[cfg(windows)] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod windows;
         pub use windows::*;
     } else if #[cfg(target_os = "fuchsia")] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod fuchsia;
         pub use fuchsia::*;
     } else if #[cfg(target_os = "switch")] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod switch;
         pub use switch::*;
     } else if #[cfg(target_os = "psp")] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod psp;
         pub use psp::*;
     } else if #[cfg(target_os = "vxworks")] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod vxworks;
         pub use vxworks::*;
     } else if #[cfg(target_os = "solid_asp3")] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod solid;
         pub use solid::*;
     } else if #[cfg(unix)] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod unix;
         pub use unix::*;
     } else if #[cfg(target_os = "hermit")] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod hermit;
         pub use hermit::*;
     } else if #[cfg(all(target_env = "sgx", target_vendor = "fortanix"))] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod sgx;
         pub use sgx::*;
     } else if #[cfg(any(target_env = "wasi", target_os = "wasi"))] {
-        mod fixed_width_ints;
-        pub use fixed_width_ints::*;
-
         mod wasi;
         pub use wasi::*;
     } else {

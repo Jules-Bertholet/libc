@@ -1155,6 +1155,7 @@ extern "C" {
     pub fn dlerror() -> *mut ::c_char;
     pub fn dlsym(handle: *mut ::c_void, symbol: *const ::c_char) -> *mut ::c_void;
     pub fn dlclose(handle: *mut ::c_void) -> ::c_int;
+    #[cfg(not(target_env = "cosmopolitan"))]
     pub fn dladdr(addr: *const ::c_void, info: *mut Dl_info) -> ::c_int;
 
     #[cfg(not(all(
@@ -1298,10 +1299,15 @@ extern "C" {
         all(target_os = "macos", target_arch = "x86"),
         link_name = "sem_wait$UNIX2003"
     )]
+    #[cfg_attr(target_env = "cosmopolitan", link_name = "cthread_sem_wait")]
     pub fn sem_wait(sem: *mut sem_t) -> ::c_int;
+    #[cfg(not(target_env = "cosmopolitan"))]
     pub fn sem_trywait(sem: *mut sem_t) -> ::c_int;
+    #[cfg(not(target_env = "cosmopolitan"))]
     pub fn sem_post(sem: *mut sem_t) -> ::c_int;
+    #[cfg(not(target_env = "cosmopolitan"))]
     pub fn statvfs(path: *const c_char, buf: *mut statvfs) -> ::c_int;
+    #[cfg(not(target_env = "cosmopolitan"))]
     pub fn fstatvfs(fd: ::c_int, buf: *mut statvfs) -> ::c_int;
 
     pub fn readlink(path: *const c_char, buf: *mut c_char, bufsz: ::size_t) -> ::ssize_t;
@@ -1495,6 +1501,9 @@ cfg_if! {
     } else if #[cfg(target_os = "redox")] {
         mod redox;
         pub use self::redox::*;
+    } else if #[cfg(target_env = "cosmopolitan")] {
+        mod cosmopolitan;
+        pub use self::cosmopolitan::*;
     } else {
         // Unknown target_os
     }
