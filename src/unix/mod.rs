@@ -296,7 +296,8 @@ cfg_if! {
         target_os = "nto",
         target_os = "qnx",
         target_os = "l4re",
-        target_os = "hurd"
+        target_os = "hurd",
+        target_os = "cosmo",
     )))] {
         pub const USRQUOTA: c_int = 0;
         pub const GRPQUOTA: c_int = 1;
@@ -389,6 +390,7 @@ pub const IN6ADDR_ANY_INIT: in6_addr = in6_addr {
 cfg_if! {
     // Not present on iOS/tvOS/watchOS/visionOS
     if #[cfg(not(any(
+        target_os = "cosmo",
         target_os = "ios",
         target_os = "tvos",
         target_os = "watchos",
@@ -668,6 +670,7 @@ cfg_if! {
 
 cfg_if! {
     if #[cfg(not(any(
+        target_os = "cosmo",
         target_os = "hurd",
         all(target_os = "linux", target_env = "gnu")
     )))] {
@@ -1305,7 +1308,9 @@ extern "C" {
 
     pub fn mlock(addr: *const c_void, len: size_t) -> c_int;
     pub fn munlock(addr: *const c_void, len: size_t) -> c_int;
+    #[cfg(not(target_os = "cosmo"))]
     pub fn mlockall(flags: c_int) -> c_int;
+    #[cfg(not(target_os = "cosmo"))]
     pub fn munlockall() -> c_int;
 
     #[cfg_attr(
@@ -1327,7 +1332,9 @@ extern "C" {
     )]
     pub fn munmap(addr: *mut c_void, len: size_t) -> c_int;
 
+    #[cfg(not(target_os = "cosmo"))]
     pub fn if_nametoindex(ifname: *const c_char) -> c_uint;
+    #[cfg(not(target_os = "cosmo"))]
     pub fn if_indextoname(ifindex: c_uint, ifname: *mut c_char) -> *mut c_char;
 
     #[cfg_attr(
@@ -1621,13 +1628,13 @@ extern "C" {
     pub fn getprotobyname(name: *const c_char) -> *mut protoent;
     pub fn getprotobynumber(proto: c_int) -> *mut protoent;
     pub fn chroot(name: *const c_char) -> c_int;
-    #[cfg(target_os = "cygwin")]
+    #[cfg(any(target_os = "cygwin", target_os = "cosmo"))]
     pub fn usleep(secs: useconds_t) -> c_int;
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "usleep$UNIX2003"
     )]
-    #[cfg(not(target_os = "cygwin"))]
+    #[cfg(not(any(target_os = "cygwin", target_os = "cosmo")))]
     pub fn usleep(secs: c_uint) -> c_int;
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
@@ -1708,6 +1715,7 @@ extern "C" {
     #[cfg_attr(target_os = "solaris", link_name = "__sysconf_xpg7")]
     pub fn sysconf(name: c_int) -> c_long;
 
+    #[cfg(not(target_os = "cosmo"))]
     pub fn mkfifo(path: *const c_char, mode: mode_t) -> c_int;
 
     #[cfg_attr(gnu_file_offset_bits64, link_name = "fseeko64")]
@@ -2219,6 +2227,7 @@ cfg_if! {
         target_os = "cygwin",
         target_os = "aix",
         target_os = "l4re",
+        target_os = "cosmo",
     )))] {
         extern "C" {
             #[cfg_attr(target_os = "netbsd", link_name = "__adjtime50")]
@@ -2289,7 +2298,11 @@ cfg_if! {
 }
 
 cfg_if! {
-    if #[cfg(not(any(target_env = "uclibc", target_os = "nto")))] {
+    if #[cfg(not(any(
+        target_env = "uclibc",
+        target_os = "nto",
+        target_os = "cosmo",
+    )))] {
         extern "C" {
             pub fn open_wmemstream(ptr: *mut *mut wchar_t, sizeloc: *mut size_t) -> *mut FILE;
         }
@@ -2572,6 +2585,9 @@ cfg_if! {
     } else if #[cfg(target_os = "nuttx")] {
         mod nuttx;
         pub use self::nuttx::*;
+    } else if #[cfg(target_os = "cosmo")] {
+        mod cosmo;
+        pub use self::cosmo::*;
     } else {
         // Unknown target_os
     }
