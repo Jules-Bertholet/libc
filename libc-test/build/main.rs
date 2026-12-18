@@ -71,6 +71,7 @@ fn do_ctest(t: &Target) {
     match t {
         t if t.android() => test_android(t),
         t if t.apple() => test_apple(t),
+        t if t.cosmo() => test_cosmo(t),
         t if t.dragonfly() => test_dragonflybsd(t),
         t if t.emscripten() => test_emscripten(t),
         t if t.freebsd() => test_freebsd(t),
@@ -2588,6 +2589,16 @@ fn test_android(t: &Target) {
     cfg.build_test("../src/lib.rs", "ctest_output.rs");
 
     test_linux_like_apis(t);
+}
+
+fn test_cosmo(t: &Target) {
+    assert!(t.cosmo());
+
+    //let mut cfg = ctest_cfg();
+
+    // TODO
+
+    //cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_freebsd(t: &Target) {
